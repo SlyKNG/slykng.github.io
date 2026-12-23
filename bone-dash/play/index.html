@@ -1161,9 +1161,9 @@ const M=(()=>{
  function drum(ctx,out,time,kind,vol=1){
   if(kind==='kick'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,time);o.frequency.exponentialRampToValueAtTime(42,time+.12);g.gain.setValueAtTime(.16*vol*KICK,time);g.gain.exponentialRampToValueAtTime(.001,time+.18);o.connect(g).connect(out);o.start(time);o.stop(time+.2);return}
   const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=noise.b;
-  const len=kind==='hat'?.03:kind==='tom'?.12:.1;
-  f.type=kind==='hat'?'highpass':'bandpass';f.frequency.value=kind==='hat'?7000:kind==='tom'?220:1800;
-  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime((kind==='hat'?.022:kind==='tom'?.12:.07)*vol,time+.003);g.gain.exponentialRampToValueAtTime(.001,time+len);
+  const len=kind==='hat'?.07:kind==='tom'?.12:.1,rise=kind==='hat'?.012:.003;
+  f.type='bandpass';f.frequency.value=kind==='hat'?5200:kind==='tom'?220:1800;if(kind==='hat')f.Q.value=.8;
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime((kind==='hat'?.016:kind==='tom'?.12:.07)*vol,time+rise);g.gain.exponentialRampToValueAtTime(.001,time+len);
   src.connect(f).connect(g).connect(out);src.start(time);src.stop(time+len+.02);
   if(kind==='snare'){const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=190;og.gain.setValueAtTime(.04*vol,time);og.gain.exponentialRampToValueAtTime(.001,time+.08);o.connect(og).connect(out);o.start(time);o.stop(time+.1)}
  }
@@ -1176,7 +1176,7 @@ const M=(()=>{
   else{note(ctx,out,time,bar.root+key+(s16%4===2?12:0),sixteenth*.9,tk.bassWave,tk.bassVol*BASS)}
   if(s16%tk.arpEvery===0){const k=s16/tk.arpEvery,ch=bar.arp,m=ch[k%ch.length]+(Math.floor(k/ch.length)%2&&tk.arpEvery===1?12:0);note(ctx,out,time,m+key,sixteenth*tk.arpEvery*.9,tk.arpWave,tk.arpVol*ARP)}
   for(const [at,m,len] of bar.lead)if(at===s16){note(ctx,out,time,m+key,sixteenth*len*.95,leadWave||tk.leadWave,tk.leadVol*LEAD,{vib:len>=4});if(tr==='boss'||tr==='hboss'||tr==='hrun')note(ctx,out,time,m+key,sixteenth*len*.95,leadWave||tk.leadWave,tk.leadVol*LEAD*.5,{detune:9})}
-  if(tk.drums==='run'){if(s16===0||s16===8||(barNo%4===3&&s16===10))drum(ctx,out,time,'kick');if(s16===4||s16===12)drum(ctx,out,time,'snare');if(s16%2===1)drum(ctx,out,time,'hat',s16%4===3?.5:.3)}
+  if(tk.drums==='run'){if(s16===0||s16===8||(barNo%4===3&&s16===10))drum(ctx,out,time,'kick');if(s16===4||s16===12)drum(ctx,out,time,'snare');if(s16%4===2)drum(ctx,out,time,'hat',.6)}
   if(tk.drums==='hrun'){if(s16===0||s16===3||s16===8||s16===10)drum(ctx,out,time,'kick',1.1);if(s16===12)drum(ctx,out,time,'snare',1.2);if(s16%2===0&&s16!==12)drum(ctx,out,time,'hat',.5);if(barNo%4===3&&s16>=13)drum(ctx,out,time,'tom',1.1)}
   if(tk.drums==='hboss'){if(s16%2===0||barNo===3)drum(ctx,out,time,'kick',barNo===3?.8:1);if(s16===4||s16===12)drum(ctx,out,time,'snare',1.1);drum(ctx,out,time,'hat',s16%2?.4:.8);if(s16===14||s16===15)drum(ctx,out,time,'tom',1.2)}
   if(tk.drums==='boss'){if(s16%4===0||s16===14)drum(ctx,out,time,'kick');if(s16===4||s16===12)drum(ctx,out,time,'snare');drum(ctx,out,time,'hat',s16%2?.5:1);if(barNo===3&&s16>=12)drum(ctx,out,time,'tom',1)}
