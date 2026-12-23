@@ -114,9 +114,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <tr><td>Controller</td><td>A or any face button jumps · Start pauses · Back returns to the menu</td></tr>
 <tr><td>L · F · B</td><td>Lite mode · Frame meter · Show hitboxes</td></tr>
 </tbody></table>
-<p class="fine">Bone Dash v10.8 · Progress is saved on this device · <button id="openAbout" class="link">About &amp; privacy</button></p></dialog>
+<p class="fine">Bone Dash v10.9 · Progress is saved on this device · <button id="openAbout" class="link">About &amp; privacy</button></p></dialog>
 <dialog id="aboutDlg" class="panel" aria-labelledby="aboutTitle"><div class="ward-top"><h2 id="aboutTitle">About Bone Dash</h2><button id="closeAbout">Close ×</button></div>
-<p id="aboutVer"></p><h3>Credits</h3><p id="aboutCredits"></p>
+<p id="aboutVer"></p><p id="devRow" hidden><input id="devCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Code" style="width:11em"> <button id="devGo">Unlock</button> <span id="devMsg" role="status"></span></p><h3>Credits</h3><p id="aboutCredits"></p>
 <h3>Privacy</h3><p>Bone Dash collects no personal data. There are no ads, no accounts and no tracking. Your progress stays on this device.</p><p id="aboutPolicy"></p>
 <div class="ward-actions"><button id="replayTut">Replay the tutorial</button></div></dialog>
 <dialog id="statsDlg" class="panel wide" aria-labelledby="statsTitle"><div class="ward-top"><h2 id="statsTitle">Statistics</h2><button id="closeStats">Close ×</button></div>
@@ -2337,10 +2337,11 @@ function goMenu(){
  $('pau').textContent='Pause';menuSel=-1;daily=false;setMode(hard);c.setAttribute('aria-label','Main menu. Choose Normal, Hard or Daily to start a run. Arrow keys choose, Enter or Space selects.')
 }
 // ---------- dev cheat: unlock everything on a separate DEV player ----------
-// Keyboard: ↑ ↑ ↓ ↓ ← → ← → B A on the main menu. Touch: tap the BONE DASH logo 7 times quickly.
+// Reached from the About screen with a private code (see below).
 // Real players are never touched; the DEV player gets every achievement, title, cosmetic and Relic.
-const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
-let konamiPos=0,logoTaps=[];
+// v10.9: the unlock is no longer reachable by a well-known key sequence or by tapping the logo. It needs a private code,
+// entered from the About screen. Only a salted SHA-256 fingerprint of the code is stored here.
+const DEV_HASH='f770c1e4a9d5da40d1b54bc7f41388fad3f88bf8a7d985a5de8c74916c1e108e';
 function devUnlockAll(){
  if(busy())return;
  let i=league.players.findIndex(a=>a.dev);
@@ -2354,16 +2355,21 @@ function devUnlockAll(){
  save(false);showBoard();
  unlocks.push('DEV · EVERYTHING UNLOCKED');toastTimer=0;frozen=false;dirty=true
 }
-function konamiKey(e){
- if(mode!=='title'){konamiPos=0;return false}
- konamiPos=e.code===KONAMI[konamiPos]?konamiPos+1:(e.code===KONAMI[0]?1:0);
- if(konamiPos===KONAMI.length){konamiPos=0;devUnlockAll();e.preventDefault();return true}
- return false
-}
-document.querySelector('header b')?.addEventListener('pointerdown',()=>{
- const t=performance.now();logoTaps=logoTaps.filter(x=>t-x<2500);logoTaps.push(t);
- if(logoTaps.length>=7&&mode==='title'){logoTaps=[];devUnlockAll()}
-});
+function sha256(str){const K=[],H=[];let n=2,c=0;const fr=x=>((x-Math.floor(x))*4294967296)|0;
+ while(c<64){let pr=true;for(let d=2;d*d<=n;d++)if(n%d===0){pr=false;break}if(pr){if(c<8)H[c]=fr(Math.sqrt(n));K[c++]=fr(Math.cbrt(n))}n++}
+ const b=Array.from(new TextEncoder().encode(str)),L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>3?0:(L>>>(i*8))&255);
+ const R=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+  for(let i=16;i<64;i++){const a=w[i-15],e=w[i-2];w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(e,17)^R(e,19)^(e>>>10)))|0}
+  let [a,bb,cc,d,e,f,g2,h]=H;for(let i=0;i<64;i++){const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g2))+K[i]+w[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&bb)^(a&cc)^(bb&cc)))|0;h=g2;g2=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0}
+  H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g2)|0;H[7]=(H[7]+h)|0}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+{let taps=[],fails=0;
+ $('aboutVer').addEventListener('click',()=>{const n=performance.now();taps=taps.filter(x=>n-x<3000);taps.push(n);if(taps.length>=7&&fails<5){taps=[];$('devRow').hidden=false;$('devMsg').textContent='';$('devCode').value='';$('devCode').focus()}});
+ $('devGo').onclick=()=>{const raw=$('devCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),code=raw.length===10?raw.slice(0,5)+'-'+raw.slice(5):raw;
+  if(sha256('bonedash-dev-v1:'+code)===DEV_HASH){$('devRow').hidden=true;$('aboutDlg').close();$('settingsDlg')?.close?.();document.querySelectorAll('dialog[open]').forEach(d=>d.close());goMenu?.();devUnlockAll()}
+  else{fails++;$('devMsg').textContent=fails>=5?'Too many tries.':'Not recognised.';if(fails>=5)$('devRow').hidden=true}};
+ $('closeAbout').addEventListener('click',()=>{$('devRow').hidden=true})}
 function menuKey(e){
  const n=menuItems.length;
  if(['ArrowDown','ArrowRight'].includes(e.code))menuSel=(menuSel+1)%n;
@@ -2418,7 +2424,7 @@ if(mode==='dead'&&timer>.33)txt('WEEKLY BEST  '+(league.week===monday()?player()
  for(const ev of ['touchstart','touchmove','touchend'])document.addEventListener(ev,e=>{if(own(e)&&e.cancelable)e.preventDefault()},{passive:false});
  for(const ev of ['contextmenu','selectstart','gesturestart','dragstart'])document.addEventListener(ev,e=>{if(own(e))e.preventDefault()})}
 c.onpointerdown=e=>{e.preventDefault();if(document.activeElement!==c)c.focus({preventScroll:true});const hit=hitButton(e);if(hit){menuAction(hit);return}act(e.timeStamp)};
-c.onpointermove=e=>{const hit=hitButton(e),sel=hit==='menu'?-2:menuItems.findIndex(m=>m.id===hit);if(sel!==menuSel&&(hit||menuSel!==-1&&e.pointerType==='mouse')){menuSel=hit?sel:-1;frozen=false;dirty=true}};document.onkeydown=e=>{if(e.repeat||anyDialog()||e.target.closest?.('button,input,select'))return;if(konamiKey(e))return;if(mode==='title'&&menuKey(e))return;if(e.code==='KeyM'&&(mode==='pause'||mode==='dead')){goMenu();return}if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();act(e.timeStamp)}if(e.code==='KeyL')toggleLite();if(e.code==='KeyF')setMeter(!showMeter);if(e.code==='KeyN'){settings.music=settings.music===false;keepSettings();audio()}if(e.code==='KeyB'){zonesOn=!zonesOn;frozen=false}if(e.code==='KeyP'||e.code==='Escape')pause()};$('snd').onclick=()=>{setSound(mute);c.focus({preventScroll:true})};$('pau').onclick=()=>{pause();c.focus({preventScroll:true})};$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else c.requestFullscreen?.()};document.onvisibilitychange=()=>{if(document.hidden)backgroundSave();if(document.hidden&&mode==='run')pause()};window.addEventListener('blur',()=>{if(mode==='run')pause()});function drawPreview(target,e,slot){
+c.onpointermove=e=>{const hit=hitButton(e),sel=hit==='menu'?-2:menuItems.findIndex(m=>m.id===hit);if(sel!==menuSel&&(hit||menuSel!==-1&&e.pointerType==='mouse')){menuSel=hit?sel:-1;frozen=false;dirty=true}};document.onkeydown=e=>{if(e.repeat||anyDialog()||e.target.closest?.('button,input,select'))return;if(mode==='title'&&menuKey(e))return;if(e.code==='KeyM'&&(mode==='pause'||mode==='dead')){goMenu();return}if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();act(e.timeStamp)}if(e.code==='KeyL')toggleLite();if(e.code==='KeyF')setMeter(!showMeter);if(e.code==='KeyN'){settings.music=settings.music===false;keepSettings();audio()}if(e.code==='KeyB'){zonesOn=!zonesOn;frozen=false}if(e.code==='KeyP'||e.code==='Escape')pause()};$('snd').onclick=()=>{setSound(mute);c.focus({preventScroll:true})};$('pau').onclick=()=>{pause();c.focus({preventScroll:true})};$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else c.requestFullscreen?.()};document.onvisibilitychange=()=>{if(document.hidden)backgroundSave();if(document.hidden&&mode==='run')pause()};window.addEventListener('blur',()=>{if(mode==='run')pause()});function drawPreview(target,e,slot){
  const oldG=g;g=target.getContext('2d');g.clearRect(0,0,target.width,target.height);g.imageSmoothingEnabled=false;
  let cx=target.width/2,base=target.height-5,scale=target.width>60?1.75:1.25;
  if(e.trail!=='none'){let item=equipped('trail',e);for(let i=0;i<5;i++)drawTrailParticle({x:cx-11-i*3,z:base-15-i%3*3,life:.17-i*.019},item);g.globalAlpha=1}
