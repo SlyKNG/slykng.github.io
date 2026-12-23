@@ -89,7 +89,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div class="line"><input id="alias" maxlength="15" placeholder="Player name" aria-label="Player name"><button id="rename">Rename</button><button id="create">Add player</button></div>
 <details id="cabinet" hidden><summary id="medalTitle" style="cursor:pointer;color:#ffdb86"></summary><div id="medals"></div></details><p id="msg" role="status"></p>
 </dialog>
-<main><header><b>💀 BONE DASH <small> V10.8</small></b><nav><button id="difficulty" hidden>Normal ↔</button><button id="weekly" hidden>Weekly</button><button id="collection" hidden>Collection</button><button id=assist hidden>Hints off</button><button id=snd hidden>Sound on</button><button id=menuBtn>Menu</button><button id=pau>Pause</button><button id=full>⛶</button></nav></header><div id=rotate>↻ Turn your phone sideways for a bigger view</div><canvas width=480 height=270 id=c tabindex=0 aria-label="Main menu. Choose Normal, Hard or Daily to start a run. Arrow keys choose, Enter or Space selects."></canvas><footer><button id="lite" hidden>Lite off</button><span id="help">Space or tap to jump · Again to double jump</span><span id=stats></span></footer></main>
+<main><header><b>💀 BONE DASH <small> V10.9</small></b><nav><button id="difficulty" hidden>Normal ↔</button><button id="weekly" hidden>Weekly</button><button id="collection" hidden>Collection</button><button id=assist hidden>Hints off</button><button id=snd hidden>Sound on</button><button id=menuBtn>Menu</button><button id=pau>Pause</button><button id=full>⛶</button></nav></header><div id=rotate>↻ Turn your phone sideways for a bigger view</div><canvas width=480 height=270 id=c tabindex=0 aria-label="Main menu. Choose Normal, Hard or Daily to start a run. Arrow keys choose, Enter or Space selects."></canvas><footer><button id="lite" hidden>Lite off</button><span id="help">Space or tap to jump · Again to double jump</span><span id=stats></span></footer></main>
 <dialog id="wardrobe" aria-labelledby="wardTitle"><div class="ward-top"><div><h2 id="wardTitle">The Bone Vault</h2><p>Collect all 30 original cosmetics to earn the Ascended trail.</p></div><button id="closeWard">Close ×</button></div>
 <div class="profile"><canvas id="avatar" width="84" height="66" aria-label="Equipped character preview"></canvas><div class="metrics" id="metrics"></div></div>
 <div class="tabs" role="group" aria-label="Cosmetic category"><button data-slot="skin" aria-pressed="true">Characters</button><button data-slot="outfit" aria-pressed="false">Outfits</button><button data-slot="trail" aria-pressed="false">Trails</button><button data-slot="shop" aria-pressed="false" class="bazaar">Store</button><span id="goldBal" class="goldbal"></span></div>
@@ -195,7 +195,7 @@ best=runs=0;
 const profileKey=(a=player())=>PROFILE_KEY+a.id;
 // Totals that grow over time. Each device also keeps its own share, so a future cloud merge can add devices together.
 const COUNTERS=['runs','cleared','hardClears','pits','landings','moving','hills','fragile','centuries','deaths','distance','singles','doubles','triples','days'];
-const DEFAULT_PROFILE=()=>({hardBest:0,hardClears:0,hills:0,fragile:0,centuries:0,cleared:0,pits:0,landings:0,moving:0,runs:0,best:0,worlds:[0,0,0,0,0,0],obstacles:{},bosses:{},hardBossRun:0,powerups:{},purist:0,dailyDay:0,dailyBest:0,dailyStreak:0,dailyBestStreak:0,dailyRuns:0,dailyTop:0,goldEarned:0,goldSpent:0,supporter:0,legends:0,deaths:0,distance:0,singles:0,doubles:0,triples:0,days:0,lastDay:0,soClose:0,zeroDeaths:0,achSeen:0,achievements:{},title:'',devices:{},rev:0,updatedAt:0,owned:[],equip:{skin:'classic',outfit:'scarf',trail:'none'}});
+const DEFAULT_PROFILE=()=>({hardBest:0,hardClears:0,hills:0,fragile:0,centuries:0,cleared:0,pits:0,landings:0,moving:0,runs:0,best:0,worlds:[0,0,0,0,0,0],obstacles:{},bosses:{},hardBossRun:0,normalBossRun:0,powerups:{},purist:0,dailyDay:0,dailyBest:0,dailyStreak:0,dailyBestStreak:0,dailyRuns:0,dailyTop:0,goldEarned:0,goldSpent:0,supporter:0,legends:0,deaths:0,distance:0,singles:0,doubles:0,triples:0,days:0,lastDay:0,soClose:0,zeroDeaths:0,achSeen:0,achievements:{},title:'',devices:{},rev:0,updatedAt:0,owned:[],equip:{skin:'classic',outfit:'scarf',trail:'none'}});
 const catalog=[
  {id:'classic',slot:'skin',name:'Little Bones',desc:'The original skeleton.',color:'#fff3d7',shade:'#c9bdb9',stat:'cleared',goal:0},
  {id:'moss',slot:'skin',name:'Mossbone',color:'#b4dc8c',shade:'#6e9d68',stat:'cleared',goal:300},
@@ -247,6 +247,7 @@ catalog.push(
  {id:'kingbone',slot:'skin',name:'The Bone King',color:'#e0ac44',shade:'#7a4f16',face:'#2c2436',faceShade:'#140f1a',eye:'#ff2448',stat:'ach:bonelord',goal:1,rule:'Achievement · Bonelord'}
 );
 catalog.push({id:'soullanterns',slot:'trail',name:'Soul Lanterns',color:'#7dff9a',stat:'ach:gk_hard_flawless',goal:1,rule:'Achievement · The Last Lantern'});
+catalog.push({id:'trophybones',slot:'skin',name:'Trophy Hunter',color:'#f2d9a0',shade:'#9a6a3a',face:'#3a1f24',faceShade:'#1f1014',eye:'#ffb03a',stat:'ach:boss_six',goal:1,rule:'Achievement · Six Feet Under'});
 catalog.push({id:'sixsouls',slot:'trail',name:'Souls of the Six',color:'#ffffff',stat:'ach:long_hunt',goal:1,rule:'Achievement · The Long Hunt'});
 // v9.15 Bazaar: cosmetics bought with gold earned on runs. Variants reuse an existing design (base) in a new colour.
 const SHOP=[
@@ -309,7 +310,7 @@ const ranks=[
  ['Rare','#83c3ff','frost ember sparks fire ice spectral verdant'],
  ['Epic','#c79aff','pumpkin wisp jade reaper rose'],
  ['Legendary','#ffbe6c','crown wings gilded ruby'],
- ['Mythic','#ff8199','thorn rift dragon helm halo starlight storm cosmos void soullanterns'],
+ ['Mythic','#ff8199','thorn rift dragon helm halo starlight storm cosmos void soullanterns trophybones'],
  ['Ascended','#a4fff1','ascension eclipse'],['Bazaar','#ffd36b',SHOP.map(i=>i.id).join(' ')],['Supporter','#ff9de1',SUPPORTER.map(i=>i.id).join(' ')],['Weekly','#ffdc85','comet monarch emperor'],['Relic','#ff5f3a','lich soulcrown soulfire wraith kingbone sixsouls']
 ];
 for(let item of catalog)item.rank=ranks.findIndex(a=>a[2].split(' ').includes(item.id));
@@ -318,7 +319,7 @@ const labels={hardBest:'best score on Hard',hardClears:'obstacles cleared on Har
 function statOf(o,key){if(key.startsWith('ach:'))return o.achievements?.[key.slice(4)]?1:0;if(key==='collection')return o.owned.filter(id=>originals.has(id)).length;if(key==="allWorlds")return Math.min(...o.worlds);return key==='winter'?o.worlds[1]:key==='spring'?o.worlds[2]:key==='autumn'?o.worlds[3]:o[key]||0}
 function cleanProfile(raw){
  let p=DEFAULT_PROFILE(),n=x=>Number.isFinite(x)?Math.min(1e9,Math.max(0,Math.floor(x))):0;
- for(let k of ['hardBest','hardClears','hills','fragile','centuries','cleared','pits','landings','moving','runs','best','deaths','rev','distance','singles','doubles','triples','days','lastDay','soClose','zeroDeaths','achSeen','hardBossRun','purist','dailyDay','dailyBest','dailyStreak','dailyBestStreak','dailyRuns','dailyTop','goldEarned','goldSpent','supporter','legends'])p[k]=n(raw?.[k]);
+ for(let k of ['hardBest','hardClears','hills','fragile','centuries','cleared','pits','landings','moving','runs','best','deaths','rev','distance','singles','doubles','triples','days','lastDay','soClose','zeroDeaths','achSeen','hardBossRun','normalBossRun','purist','dailyDay','dailyBest','dailyStreak','dailyBestStreak','dailyRuns','dailyTop','goldEarned','goldSpent','supporter','legends'])p[k]=n(raw?.[k]);
  if(raw?.powerups&&typeof raw.powerups==='object')for(let k of Object.keys(raw.powerups).slice(0,40))if(/^[a-z]{2,20}$/.test(k))p.powerups[k]=n(raw.powerups[k]);
  if(raw?.achievements&&typeof raw.achievements==='object')for(let k of Object.keys(raw.achievements).slice(0,300))if(/^[a-z0-9_]{2,30}$/.test(k)&&Number.isFinite(raw.achievements[k]))p.achievements[k]=Math.max(1,Math.floor(raw.achievements[k]));
  if(raw?.bosses&&typeof raw.bosses==='object')for(let k of Object.keys(raw.bosses).slice(0,20))if(/^[a-z]{2,20}$/.test(k)&&Array.isArray(raw.bosses[k]))p.bosses[k]=[0,1,2,3].map(i=>n(raw.bosses[k][i]));
@@ -716,6 +717,7 @@ function contentKit(o,p,pad,gate){
   // v9.11 Hard-only pieces. "state" fixes what the hazard is doing at the moment the runner reaches it,
   // so every layout is readable and solvable while the timing around it still has to be judged.
   flame:(at,w,hi,per,state)=>{const c=state==='up'?rand(.66,.76):rand(.06,.24),mid=(at+w/2)/p;(o.flames??=[]).push({at,w,hi,per,ph:mod(c-mid/per,1),steady:state==='steady'})},
+  spout:(at,hi,state,w=22)=>{k.flame(at,w,hi,1.3,state);o.flames.at(-1).vent=true},
   pipe:(at,lo,hi,gap,omega,state)=>{gate(at,(lo+hi)/2,gap,22,(hi-lo)/2);const a=o.gates.at(-1),mid=(at+11)/p;a.snap=1.8;a.omega=omega;a.phase=(state==='hi'?1:-1)*Math.PI/2+rand(-.4,.4)-mid*omega},
   bat:(meet,base,roll=.5)=>{const land=meet+440*roll/(1+roll),landDx=land-440;o.throws.push({kind:'bat',roll,bounce:0,base,rad:6,land,landDx,launch:landDx,col:'#b779ff',wave:4,wf:7.5/p,wph:rand(0,6.28)})},
   hand:(at,top,lead=.32)=>{const part=[at,12,0];part.hand=1;part.H=top;part.speed=p;o.parts.push(part);o.risers.push({idx:o.parts.length-1,H:top,end:at-10-p*lead,len:p*.2})}
@@ -748,6 +750,19 @@ registerObstacle({id:'coffinrain',name:'Coffin Rain',hint:'WATCH THE SKY',trial:
  build(k,o,p,n,q){k.drop(p*.3);k.drop(p*1.1);k.gate(p*1.9,rand(60,66),66,22,5);k.drop(p*2.75);k.memTomb(p*3.5,rand(20,26));o.w=p*3.5+18}});
 registerObstacle({id:'nightmare',name:'The Nightmare',hint:'IT IS ALL IN YOUR HEAD',trial:'dread',
  build(k,o,p,n,q){o.pit=true;o.skin=7;k.memLedge(.34,.42,22);k.memLedge(1.12,.42,44);k.gate(1.9*p,rand(96,101),66,22,4);k.memLedge(2.3,.42,26);o.w=3.1*p}});
+// ---- v10.9: attacks that only the four roaming bosses use ----
+registerObstacle({id:'funeral',name:'Funeral March',hint:'COFFINS FALL • STONES STAND',
+ build(k,o,p,n,q){const c=hard?4:3;let at=p*.3,drop=rng()<.5;for(let i=0;i<c;i++){if(drop)k.drop(at);else k.tomb(at,rand(20,25));o.w=at+20;at+=p*(hard?rand(.86,.96):rand(1.02,1.12));drop=!drop}}});
+registerObstacle({id:'pyrerow',name:'Pyre Row',hint:'EMBERS MEAN FIRE • WIDE VENTS BURN TALL',
+ build(k,o,p,n,q){const c=hard?4:3;let at=p*.2,ups=0;for(let i=0;i<c;i++){const up=(i===c-1&&!ups)||rng()<.7;ups+=up?1:0;const tall=up&&rng()<(hard?.5:.3);
+   k.spout(at,tall?rand(60,68):rand(32,38),up?'up':'down',tall?30:22);o.w=at+(tall?30:22);at+=p*(hard?rand(.84,.94):rand(1.0,1.12))}}});
+registerObstacle({id:'pyrestones',name:'Pyre Stones',hint:'HOP THE STONE • MIND THE FIRE',
+ build(k,o,p,n,q){const c=hard?3:2;let at=0;for(let i=0;i<c;i++){k.tomb(at,rand(20,25));const fx=at+p*rand(.5,.58);k.spout(fx,rand(32,38),rng()<.75?'up':'down');o.w=fx+22;at+=p*rand(1.3,1.42)}}});
+registerObstacle({id:'stormfront',name:'Storm Front',hint:'HOP THE BATS • DODGE THE BOLTS',
+ build(k,o,p,n,q){const c=hard?5:4;let at=p*.4,bolt=rng()<.5;for(let i=0;i<c;i++){
+   if(bolt){k.drop(at);const b=o.throws.at(-1);b.kind='bolt';b.rad=6;b.base=8;b.col='#8fb8ff'}
+   else if(hard&&rng()<.35)k.bat(at,rand(44,47),rand(.55,.7));else k.bat(at,rand(11,15),hard?rand(.55,.7):.4);
+   o.w=at+20;at+=p*(hard?rand(.86,.96):rand(1.05,1.15));bolt=!bolt}}});
 // ---- v9.11: Hard-only "hellfire" trials. They never appear in Normal. ----
 registerObstacle({id:'hellmouth',name:'Hellmouth',hint:'TALL FIRE: DOUBLE JUMP • IRON: STAY LOW',trial:'hellfire',hardPool:true,
  // v10.8: the fire used to sit below any normal jump. Now every gap asks for a choice: a tall pillar that only a well-timed
@@ -1138,8 +1153,8 @@ const M=(()=>{
    {root:40,arp:[64,68,71],lead:[[0,83,4],[4,81,2],[6,79,2],[8,77,4],[12,76,4]]}],
    drums:'boss',arpEvery:1,arpWave:'pulse',leadWave:'sawtooth',bassWave:'square',arpVol:.018,leadVol:.035,bassVol:.05,bassStyle:'drive'}
  };
- const WORLD_KEY=[0,-1,2,3,5,-2],BOSS_KEY={gravekeeper:0,frostwraith:-1,briarwitch:2,horseman:3,bonedragon:5,boglich:-2};
- const BOSS_LEAD={gravekeeper:'sawtooth',frostwraith:'triangle',briarwitch:'pulse',horseman:'sawtooth',bonedragon:'square',boglich:'pulse'};
+ const WORLD_KEY=[0,-1,2,3,5,-2],BOSS_KEY={gravekeeper:0,frostwraith:-1,briarwitch:2,horseman:3,bonedragon:5,boglich:-2,undertaker:-3,pyreking:4,stormcrow:1,plaguedoctor:-4};
+ const BOSS_LEAD={gravekeeper:'sawtooth',frostwraith:'triangle',briarwitch:'pulse',horseman:'sawtooth',bonedragon:'square',boglich:'pulse',undertaker:'triangle',pyreking:'sawtooth',stormcrow:'square',plaguedoctor:'pulse'};
  let pulseWave=null,noise=null;
  function kit(ctx){
   if(pulseWave&&pulseWave.ctx===ctx)return;
@@ -1329,10 +1344,17 @@ function drawPowerHud(){
 // ---------- v9.6 bosses ----------
 // A boss is a run of "waves" spawned one at a time. Each wave is an attack built from proven obstacle pieces, followed by a
 // soul lantern. Touching a lantern damages the boss. Missing one is harmless: the boss just attacks again.
-const BOSS_EVERY=75;let nextBossAt=75; // a boss arrives every 75 points
-let runBosses=new Set(),boss=null,lastBossAt=0,hitStop=0,shake=0,vfx=[],worldFlash=-9;
+const BOSS_EVERY=50;let nextBossAt=50; // Normal and Daily: a boss every 50 points
+// Hard: no schedule at all. The first boss can come as early as 8 points in or as late as 70, and the next one anywhere from
+// 15 to 105 points after the last one appeared, so two can arrive almost back to back.
+const bossGap=first=>!hard||BOSS_EVERY<50?BOSS_EVERY:Math.round(first?8+Math.random()*62:15+Math.random()*90);
+let runBossKills=0,runBosses=new Set(),boss=null,lastBossAt=0,hitStop=0,shake=0,vfx=[],worldFlash=-9;
 // One boss per world. Attack waves reuse proven obstacles; Hard adds each boss's own projectile.
 const BOSS_ORDER=['gravekeeper','frostwraith','briarwitch','horseman','bonedragon','boglich'];
+// v10.9: four roaming bosses belong to no world. Any boss slot can be taken by one the run has not met yet.
+const ROAMERS=['undertaker','pyreking','stormcrow','plaguedoctor'];
+function pickBoss(){const fresh=ROAMERS.filter(b=>!runBosses.has(b)),home=BOSS_ORDER[world];
+ if(fresh.length&&rng()<(runBosses.has(home)?.75:.4))return fresh[Math.floor(rng()*fresh.length)];return home}
 const BOSSES={
  gravekeeper:{name:'THE GRAVEKEEPER',core:'LANTERN',hint:'JUMP INTO HIS SOUL LANTERNS',color:'#7dff9a',light:'#e9ffe0',
   proj:{kind:'skull',roll:.35,bounce:3,count:2},
@@ -1357,12 +1379,29 @@ const BOSSES={
  boglich:{name:'THE BOG LICH',core:'VIAL',hint:'SHATTER HIS PHYLACTERIES',color:'#c6ff4d',light:'#f4ffd6',
   proj:{kind:'bubble',roll:0,bounce:0,bob:44,count:2},
   phase1:()=>hard?['sinking','tombrow','sway','phantoms']:['sinking','stepping','tombrow'],
-  phase2:()=>hard?['tombstorm','wraithwalk','spirewalk','ossuary']:['sinking','hollow','shattered']}
+  phase2:()=>hard?['tombstorm','wraithwalk','spirewalk','ossuary']:['sinking','hollow','shattered']},
+ undertaker:{name:'THE UNDERTAKER',core:'URN',hint:'SMASH HIS FUNERAL URNS',color:'#c9a0ff',light:'#f0e6ff',
+  proj:{kind:'coffin',drop:true,roll:0,bounce:0,base:11,rad:9,count:3},
+  phase1:()=>hard?['funeral','coffinfall','coffinrain','tombrow']:['funeral','coffinfall','graveyard'],
+  phase2:()=>hard?['coffinrain','funeral','tombstorm','deathknell']:['funeral','coffinfall','gallows','sinking']},
+ pyreking:{name:'THE PYRE KING',core:'BRAZIER',hint:'SNUFF OUT HIS BRAZIERS',color:'#ffb03a',light:'#fff1d0',
+  proj:{kind:'spout',count:2},
+  phase1:()=>hard?['pyrerow','pyrestones','crushers','hellmouth']:['pyrerow','graveyard','crushers'],
+  phase2:()=>hard?['pyrestones','hellmouth','pyrerow','ossuary']:['pyrerow','pyrestones','tombrow']},
+ stormcrow:{name:'THE STORM CROW',core:'EGG',hint:'CRACK ITS STORM EGGS',color:'#8fb8ff',light:'#e6f0ff',
+  proj:{kind:'bolt',roll:0,bounce:0,count:3},
+  phase1:()=>hard?['stormfront','batswarm','pendulum','skullstorm']:['stormfront','bonepile','pendulum'],
+  phase2:()=>hard?['batswarm','skullstorm','stormfront','deathknell']:['stormfront','skullalley','coffinfall']},
+ // The Plague Doctor has nothing of his own: every wave borrows another boss's attack and another boss's projectile.
+ plaguedoctor:{name:'THE PLAGUE DOCTOR',core:'CENSER',hint:'BREAK HIS CENSERS',color:'#e8d38a',light:'#fff8dc',
+  proj:()=>{const pool=Object.values(BOSSES).map(b=>b.proj).filter(q=>typeof q==='object');return pool[Math.floor(rng()*pool.length)]},
+  phase1:()=>hard?['funeral','pyrestones','batswarm','pendulum','crushers']:['funeral','pyrerow','stormfront','crushers','phantoms'],
+  phase2:()=>hard?['coffinrain','hellmouth','skullstorm','pyrerow','tombstorm']:['pyrestones','stormfront','coffinfall','bonebridge','movinggate']}
 };
 function bossSpawn(x){
  if(!boss&&s>=nextBossAt){
-  nextBossAt=(Math.floor(s/BOSS_EVERY)+1)*BOSS_EVERY;lastBossAt=num;const hp=hard?4:3;
-  boss={kind:BOSS_ORDER[world],hp,max:hp,shown:hp,wave:0,missed:0,state:'fight',t0:t,cast:-9,hurt:-9,deadT:0,lastPattern:''};
+  nextBossAt=hard&&BOSS_EVERY>=50?s+bossGap(false):(Math.floor(s/BOSS_EVERY)+1)*BOSS_EVERY;lastBossAt=num;const hp=hard?4:3;
+  boss={kind:pickBoss(),hp,max:hp,shown:hp,wave:0,missed:0,state:'fight',t0:t,cast:-9,hurt:-9,deadT:0,lastPattern:''};
   tone(110,55,.5);tone(165,82,.5,.15)
  }
  if(!boss||boss.state!=='fight')return false;
@@ -1380,13 +1419,14 @@ function bossSpawn(x){
   {
    // Projectiles land on flat ground (the approach before the attack, and the weak-point stretch) and come at you.
    // Hard: two or three per wave, one more below half health. Normal: one per wave, two below half health, slower rollers.
-   const pr={...info.proj},phase2=boss.hp<=Math.ceil(boss.max/2);o.throws=[];
+   const pr={...(typeof info.proj==='function'?info.proj():info.proj)},phase2=boss.hp<=Math.ceil(boss.max/2);o.throws=[];pr.roll??=0;
    if(!hard)pr.roll=Math.min(pr.roll,.45);
    const near=-rand(.3,.45)*p,atCore=at+(pr.roll>.5?rand(.2,.4):pr.roll>.4?rand(.1,.35):rand(-.15,.35))*p;
    let spots;
    if(hard){spots=[near,atCore];if(pr.count>2)spots.unshift(-rand(.62,.72)*p);if(phase2)spots.unshift(-rand(.95,1.1)*p)}
    else spots=phase2?[near,atCore]:[rng()<.5?near:atCore];
-   for(const land of spots){const landDx=land-p*.75;o.throws.push({...pr,land,landDx,launch:landDx-p*.7,thrown:false,p,bobPh:rand(2.6,3.7)})}
+   if(pr.kind==='spout')for(const land of spots){const w=22,at=land-w/2,per=1.3,c=rand(.66,.76);(o.flames??=[]).push({at,w,hi:hard?rand(40,46):rand(32,38),per,ph:mod(c-(at+w/2)/p/per,1),vent:true})}
+   else for(const land of spots){const landDx=land-p*.75;o.throws.push({...pr,land,landDx,launch:landDx-p*.7,thrown:false,p,bobPh:rand(2.6,3.7)})}
   }
   boss.cast=t
  }
@@ -1412,10 +1452,10 @@ function bossHit(o,dx){
 }
 function bossDefeat(){
  boss.state='dying';boss.deadT=t;
- for(const o of obs)if(o.boss){o.throws=null;if(o.x>X+10){o.dissolved=t;o.pit=false;o.lantern=null}}
+ for(const o of obs)if(o.boss){o.throws=null;o.flames=null;if(o.x>X+10){o.dissolved=t;o.pit=false;o.lantern=null}}
  s+=10;prog+=10;if(s>best){best=s;record=1}runBonusGold+=hard?100:50;
  const rec=profile.bosses[boss.kind]??=[0,0,0,0];rec[hard?1:0]++;if(!boss.missed)rec[hard?3:2]++;
- runBosses.add(boss.kind);power.forceNext=true;if(hard)profile.hardBossRun=Math.max(profile.hardBossRun,runBosses.size);
+ runBosses.add(boss.kind);power.forceNext=true;runBossKills++;if(hard)profile.hardBossRun=Math.max(profile.hardBossRun,runBossKills);else profile.normalBossRun=Math.max(profile.normalBossRun||0,runBossKills);
  save();tone(196,98,.6);tone(294,147,.6,.2);tone(392,196,.8,.4)
 }
 function bossTick(dt){
@@ -1447,11 +1487,12 @@ function lanternPos(L,dx,p){return L.sway?[L.at+8*Math.sin(dx/p*3),L.h+5*Math.si
 
 function drawFlame(x,w,f,u){
  if(x>500||x+w<-20)return;
+ if(f.vent){r(x-3,F-3,w+6,4,ink);r(x-2,F-2,w+4,2,'#4a3a3a');for(let i=1;i<w;i+=4)r(x+i,F-2,2,2,'#1a1418')}
  const [k,warn]=flameState(f,u),top=flameTop(f,u),cx=x+w/2;
  if(warn>0){g.globalAlpha=.25+.45*warn;r(x+2,F-1,w-4,2,'#ff7a2a');g.globalAlpha=.6*warn;
   for(let i=0;i<4;i++){const e=mod(t*1.7+i*.25+f.at*.01,1);r(Math.round(cx-6+i*4+Math.sin(t*9+i)*2),Math.round(F-3-e*26*warn),1+(i%2),1+(i%2),i%2?'#ffd45a':'#ff6a2a')}g.globalAlpha=1}
  if(k<=0)return;
- const zt=Math.round(F-top),zb=F+24;
+ const zt=Math.round(F-top),zb=f.vent?F-1:F+24;
  g.globalAlpha=.22;dot(cx,Math.max(zt+10,F-30),w*.9,'#ff6a2a');g.globalAlpha=1;
  for(let yy=zt;yy<zb;yy++){const d=yy-zt,taper=Math.min(1,d/12),wob=Math.round(Math.sin(t*23+yy*.55+f.at)*1.6),half=Math.max(1,Math.round((w/2)*taper*(.82+.18*Math.sin(t*17+yy*.3))));
   r(cx-half-1+wob,yy,half*2+2,1,ink);r(cx-half+wob,yy,half*2,1,'#d8322a');
@@ -1499,7 +1540,7 @@ function rollSkull(i){return rollSkullFrames[i]??=layer(20,20,()=>{
    else{const sx=lx-1.5,sy=ly+6;if(sy>-1.5&&sy<3.5&&Math.abs(sx-sy*.5)<.6)col='#8f846f'}}
   r(10+px,10+py,1,1,col)}})}
 function drawProj(k,x,z,spin,air){
- const bk=BOSS_ORDER.find(b=>BOSSES[b].proj.kind===k.kind),col=k.col||(bk?BOSSES[bk].color:'#ff6a3d');
+ const bk=Object.keys(BOSSES).find(b=>BOSSES[b].proj.kind===k.kind),col=k.col||(bk?BOSSES[bk].color:'#ff6a3d');
  if(k.kind!=='boulder'&&k.kind!=='bat'){g.globalAlpha=.28;dot(x,z,8,col);g.globalAlpha=1}
  if(k.kind==='skull')return drawSkull(x,z,spin);
  if(k.kind==='boulder'){const roll=k.roll*Math.max(0,spin/.12-(k.landDx-k.launch)),f=mod(Math.round(roll/8.6/(Math.PI*2)*16),16);
@@ -1514,6 +1555,7 @@ function drawProj(k,x,z,spin,air){
  if(k.kind==='icicle'){if(air){r(x-2,z-12,5,14,ink);r(x-1,z-11,3,12,'#bff6ff');r(x,z-11,1,10,'#ffffff');r(x-1,z+1,3,2,'#7df9ff')}else{r(x-5,z-1,10,6,ink);r(x-4,z,8,5,'#9fe8ff');[[-3,6],[0,10],[3,7]].forEach(([dx,h])=>{r(x+dx-1,z-h,3,h,ink);r(x+dx,z-h+1,1,h,'#e6fdff')})}return}
  if(k.kind==='thorn'){if(air){r(x-3,z-3,6,6,ink);r(x-2,z-2,4,4,'#6b8f3a');r(x-1,z-1,2,2,'#ff6b9a')}else{r(x-6,z-3,12,8,ink);r(x-5,z-2,10,7,'#3f6b2a');for(const [dx,dz] of [[-6,-3],[5,-4],[-2,-6],[2,-6],[-7,1],[6,1]])r(x+dx,z+dz,1,2,'#d8c9a0');r(x-1,z-1,3,2,'#ff6b9a')}return}
  if(k.kind==='pumpkin'){r(x-6,z-5,12,10,ink);r(x-5,z-4,10,8,'#ff8a1a');r(x-5,z-4,2,8,'#c95f0a');r(x+3,z-4,2,8,'#c95f0a');r(x-1,z-7,2,3,'#4f7a3a');const f=Math.sin(t*20)>0?'#ffe27a':'#ffb03a';r(x-3,z-2,2,2,f);r(x+1,z-2,2,2,f);r(x-2,z+1,4,1,f);return}
+ if(k.kind==='bolt'){if(air){r(x-2,z-9,5,12,ink);r(x-1,z-8,3,10,'#8fb8ff');r(x,z-8,1,9,'#ffffff');r(x+2,z-14,2,6,'#8fb8ff')}else{r(x-6,z-2,12,7,ink);r(x-5,z-1,10,5,'#3d5a9a');r(x-3,z-1,6,3,'#8fb8ff');const f=Math.sin(t*30+k.land)>0;r(x-1,z-7+(f?0:2),2,6-(f?0:2),'#e6f0ff');r(x+(f?3:-4),z-4,2,3,'#e6f0ff')}return}
  if(k.kind==='fireball'){for(let i=0;i<3;i++){g.globalAlpha=.5-i*.15;dot(x+4+i*4,z-i,4-i,'#ff6a3d');g.globalAlpha=1}r(x-5,z-5,10,10,ink);r(x-4,z-4,8,8,'#ff6a3d');r(x-3,z-3,6,6,'#ffb03a');r(x-1,z-1,3,3,'#fff1d0');const a=spin*2;r(x+Math.round(Math.cos(a)*5)-1,z+Math.round(Math.sin(a)*5)-1,2,2,'#e9e0c9');return}
  if(k.kind==='bubble'){r(x-6,z-6,12,12,ink);r(x-5,z-5,10,10,'#5f8f2a');r(x-4,z-4,8,8,'#8fcf3a');r(x-3,z-3,3,2,'#e6ffb0');r(x+1,z+1,2,2,'#c6ff4d');if(!air&&z>F-10){r(x-8,F-2,16,2,'#3f6b2a')}}
 }
@@ -1530,7 +1572,7 @@ function drawBoss(bx,by){
  if(dying)bx+=Math.round(Math.sin(t*70)*2);
  const casting=t-boss.cast<.6,info=BOSSES[boss.kind];
  g.globalAlpha=.1+.05*Math.sin(t*3);dot(bx+24,by+36,30,info.color);g.globalAlpha=1;
- ({frostwraith:drawFrostWraith,briarwitch:drawBriarWitch,horseman:drawHorseman,bonedragon:drawBoneDragon,boglich:drawBogLich})[boss.kind](bx,by,C,casting)
+ ({frostwraith:drawFrostWraith,briarwitch:drawBriarWitch,horseman:drawHorseman,bonedragon:drawBoneDragon,boglich:drawBogLich,undertaker:drawUndertaker,pyreking:drawPyreKing,stormcrow:drawStormCrow,plaguedoctor:drawPlagueDoctor})[boss.kind](bx,by,C,casting)
 }
 function skullFace(x,y,C,eye,casting){
  r(x,y,12,9,C('#e9e0c9'));r(x+2,y+9,8,3,C('#cfc4aa'));r(x+3,y+10,1,2,ink);r(x+6,y+10,1,2,ink);
@@ -1600,6 +1642,48 @@ function drawBogLich(bx,by,C,casting){
  const hy=casting?by+6:by+30;r(bx+4,Math.min(hy,by+26)+rise,5,Math.abs(by+30-hy)+4,C('#2e3b2a'));r(bx+2,hy-6+rise,6,9,ink);r(bx+3,hy-4+rise,4,6,C('#c6ff4d'));
  g.globalAlpha=casting?.6:.3;dot(bx+5,hy-1+rise,6,'#c6ff4d');g.globalAlpha=1
 }
+function drawUndertaker(bx,by,C,casting){
+ const sway=Math.round(Math.sin(t*1.1)*2);
+ for(let row=0;row<44;row++){const w=14+Math.round(row*.3),x0=bx+24-(w>>1)+Math.round(sway*row/44);r(x0,by+22+row,w,1,C(row%8===0?'#2f2b3a':'#191722'));r(x0,by+22+row,1,1,ink);r(x0+w-1,by+22+row,1,1,ink)}
+ for(let k=0;k<6;k++)r(bx+12+k*4+sway,by+65+(k%2)*2,3,4,C('#191722'));
+ r(bx+12,by+19,24,5,C('#262330'));r(bx+22,by+24,4,14,C('#e9e0c9'));r(bx+23,by+26,2,2,C('#c9a0ff'));
+ skullFace(bx+18,by+7,C,'#c9a0ff',casting);
+ r(bx+12,by+4,24,3,C('#0f0e15'));r(bx+17,by-11,14,15,C('#191722'));r(bx+17,by,14,2,C('#c9a0ff'));r(bx+17,by-11,14,1,C('#2f2b3a'));
+ const hy=casting?by+4:by+34;r(bx+38,Math.min(hy,by+24),4,Math.abs(by+28-hy)+4,C('#191722'));
+ r(bx+36,hy-13,9,15,ink);r(bx+37,hy-12,7,13,C('#8b644a'));r(bx+40,hy-10,1,8,'#cab28a');r(bx+38,hy-7,5,1,'#cab28a');
+ g.globalAlpha=casting?.55:.25;dot(bx+40,hy-6,7,'#c9a0ff');g.globalAlpha=1
+}
+function drawPyreKing(bx,by,C,casting){
+ for(let i=0;i<14;i++){const h=24+Math.round(7*Math.sin(t*9+i*1.7))+(7-Math.abs(i-6.5))*3|0,x=bx+10+i*2;r(x,by+62-h,2,h,C(i%2?'#ff6a2a':'#d8322a'));const m=Math.round(h*.62);r(x,by+62-m,2,m,C('#ff9a2a'));if(i>3&&i<10){const n=Math.round(h*.3);r(x,by+62-n,2,n,C('#ffd45a'))}}
+ r(bx+17,by+23,14,17,C('#3a1a14'));for(let k=0;k<4;k++)r(bx+18,by+25+k*4,12,1,C('#e9e0c9'));r(bx+23,by+23,2,17,C('#e9e0c9'));
+ skullFace(bx+18,by+9,C,'#ffb03a',casting);
+ r(bx+16,by+5,16,3,C('#ffd45a'));for(const dx of [0,5,9,14])r(bx+16+dx,by+1,2,4,C('#ffd45a'));r(bx+23,by+6,2,1,'#ff2448');
+ const hy=casting?by+2:by+28;r(bx+7,Math.min(hy,by+26),2,Math.abs(by+30-hy)+8,C('#e9e0c9'));dot(bx+8,hy-3,4,C('#ff6a2a'));dot(bx+8,hy-3,2,'#ffd45a');
+ r(bx+5,by+62,38,5,ink);r(bx+7,by+62,34,3,C('#5a4038'));r(bx+7,by+62,34,1,C('#b0784a'));r(bx+21,by+66,6,3,C('#5a4038'))
+}
+function drawStormCrow(bx,by,C,casting){
+ const flap=Math.sin(t*(casting?15:7));
+ for(let i=0;i<22;i++){const lift=Math.round(flap*i*.55),len=Math.max(3,15-Math.abs(i-9)),col=C(i%3?'#1c2236':'#2e3a5e');r(bx+21-i,by+25-lift,2,len,col);r(bx+27+i,by+25-lift,2,len,col)}
+ dot(bx+24,by+34,11,C('#141a2a'));dot(bx+24,by+31,8,C('#1c2236'));for(let k=0;k<4;k++)r(bx+19+k*3,by+36+k%2,2,3,C('#2e3a5e'));
+ for(let k=0;k<5;k++)r(bx+29+k*2,by+42+k*2,3,7,C('#141a2a'));
+ dot(bx+17,by+18,7,C('#141a2a'));r(bx+13,by+10,3,3,C('#141a2a'));r(bx+17,by+9,3,3,C('#141a2a'));
+ r(bx+2,by+18,10,3,C('#ffd45a'));r(bx,by+19,4,2,C('#e8a82a'));r(bx+4,by+21,7,1,C('#b07a1a'));
+ r(bx+13,by+14,4,4,ink);g.globalAlpha=casting?1:.7+.3*Math.sin(t*6);r(bx+14,by+15,2,2,'#e6f0ff');g.globalAlpha=casting?.6:.3;dot(bx+15,by+16,4,'#8fb8ff');g.globalAlpha=1;
+ r(bx+20,by+45,2,6,C('#ffd45a'));r(bx+27,by+45,2,6,C('#ffd45a'));r(bx+18,by+50,5,1,C('#ffd45a'));r(bx+25,by+50,5,1,C('#ffd45a'));
+ if(casting&&!calm()){let x=bx+12,yy=by+52;for(let i=0;i<5;i++){const nx=x-5+((i*7+Math.floor(t*20))%3)*4;r(Math.min(x,nx),yy,Math.abs(nx-x)+2,2,'#e6f0ff');r(nx,yy,2,6,'#e6f0ff');x=nx;yy+=6}}
+}
+function drawPlagueDoctor(bx,by,C,casting){
+ const sway=Math.round(Math.sin(t*1.2)*2);
+ for(let row=0;row<42;row++){const w=16+Math.round(row*.34),x0=bx+24-(w>>1)+Math.round(sway*row/42);r(x0,by+24+row,w,1,C(row%7===0?'#343c2c':'#1d2219'));r(x0,by+24+row,1,1,ink);r(x0+w-1,by+24+row,1,1,ink)}
+ r(bx+13,by+21,22,5,C('#3a4230'));r(bx+16,by+7,17,15,C('#1d2219'));
+ r(bx+17,by+10,12,10,C('#e8e0c8'));for(let i=0;i<12;i++)r(bx+17-i,by+14+Math.round(i*.4),1,Math.max(1,5-Math.round(i*.38)),C(i%4===3?'#bdb08e':'#d8ccae'));
+ r(bx+19,by+11,4,4,ink);r(bx+25,by+11,4,4,ink);g.globalAlpha=casting?.9:.5+.2*Math.sin(t*5);r(bx+20,by+12,2,2,'#e8d38a');r(bx+26,by+12,2,2,'#e8d38a');g.globalAlpha=1;
+ r(bx+9,by+5,30,3,C('#12150f'));r(bx+16,by-5,17,11,C('#1d2219'));r(bx+16,by+3,17,2,C('#e8d38a'));
+ const hx=bx+40,hy=casting?by+10:by+30;r(bx+34,Math.min(hy,by+26),5,Math.abs(by+28-hy)+4,C('#1d2219'));
+ const a=Math.sin(t*3)*.6,cx=hx+Math.round(Math.sin(a)*13),cy=hy+Math.round(Math.cos(a)*13);for(let i=1;i<5;i++)r(hx+Math.round(Math.sin(a)*i*3),hy+Math.round(Math.cos(a)*i*3),1,1,'#b0a070');
+ r(cx-4,cy-3,8,8,ink);r(cx-3,cy-2,6,6,C('#b08a3a'));r(cx-2,cy,4,2,'#e8d38a');
+ for(let k=0;k<4;k++){const f=(t*.8+k*.25)%1;g.globalAlpha=(1-f)*.6;dot(cx-1+Math.round(Math.sin(k*2+t*2)*3),Math.round(cy-5-f*20),2+k%2,'#9be07a')}g.globalAlpha=1
+}
 function drawGravekeeper(bx,by){
  const dying=boss.state==='dying',flash=!calm()&&(t-boss.hurt<.14||dying&&Math.floor(t*14)%2),C=c=>flash?'#ffffff':c;
  if(dying&&boss.exploded)return;
@@ -1644,6 +1728,10 @@ function drawCore(x,h,kind){
  else if(kind==='briarwitch'){for(let a=0;a<5;a++){const ax=Math.round(Math.cos(a*1.257+t)*5),az=Math.round(Math.sin(a*1.257+t)*5);r(x+ax-3,z+az-3,6,6,ink);r(x+ax-2,z+az-2,4,4,'#ff6b9a')}r(x-2,z-2,4,4,'#ffe27a');r(x-1,z-1,2,2,'#fff6c8')}
  else if(kind==='horseman'){r(x-7,z-6,14,12,ink);r(x-6,z-5,12,10,'#ff8a1a');r(x-6,z-5,2,10,'#c95f0a');r(x+4,z-5,2,10,'#c95f0a');r(x-1,z-9,2,4,'#4f7a3a');const f=Math.sin(t*14)>0?'#ffe27a':'#ffb03a';r(x-4,z-3,3,2,f);r(x+1,z-3,3,2,f);r(x-3,z+1,6,2,f);r(x-1,z+1,1,1,'#ff8a1a');r(x+1,z+1,1,1,'#ff8a1a')}
  else if(kind==='bonedragon'){r(x-7,z-8,14,16,ink);dot(x,z,5,'#ff6a3d');dot(x,z,3,'#ffb03a');r(x-1,z-1,2,2,'#fff1d0');for(const xx of [-6,-2,2,5])r(x+xx,z-8,1,16,'#e9e0c9');r(x-7,z-8,14,2,'#e9e0c9');r(x-7,z+6,14,2,'#e9e0c9')}
+ else if(kind==='undertaker'){r(x-6,z-9,12,18,ink);r(x-5,z-6,10,13,'#4a4458');r(x-4,z-8,8,2,'#6a6480');r(x-3,z-10,6,2,'#4a4458');r(x-3,z-3,6,6,col);r(x-1,z-2,2,2,'#f0e6ff');r(x-4,z+6,8,2,'#6a6480')}
+ else if(kind==='pyreking'){r(x-7,z-1,14,8,ink);r(x-6,z,12,5,'#5a4038');r(x-6,z,12,1,'#b0784a');r(x-1,z+5,2,4,'#5a4038');const f=Math.round(Math.sin(t*14)*1.5);dot(x+f,z-5,5,'#ff6a2a');dot(x,z-4,3,col);r(x-1,z-4,2,2,'#fff1d0')}
+ else if(kind==='stormcrow'){r(x-5,z-8,10,16,ink);r(x-6,z-4,12,10,ink);r(x-4,z-7,8,14,'#dfe8ff');r(x-5,z-3,10,8,'#dfe8ff');r(x-3,z-6,2,3,'#ffffff');r(x-2,z-2,2,1,col);r(x,z-1,2,1,col);r(x+1,z,1,3,col);r(x-1,z+2,2,1,col)}
+ else if(kind==='plaguedoctor'){r(x-1,z-12,2,6,'#b0a070');r(x-5,z-6,10,12,ink);r(x-4,z-5,8,10,'#b08a3a');r(x-4,z-5,8,2,'#d8b45a');r(x-3,z-1,6,3,col);for(let k=0;k<3;k++){const f=(t*.9+k*.33)%1;g.globalAlpha=(1-f)*.6;dot(x+Math.round(Math.sin(k*2+t*2)*3),Math.round(z-8-f*14),2,'#9be07a')}g.globalAlpha=1}
  else if(kind==='boglich'){r(x-5,z-10,10,18,ink);r(x-4,z-5,8,12,'#2f4a2a');r(x-3,z-3+Math.round(Math.sin(t*5)),6,9,col);r(x-2,z-2,2,3,'#f4ffd6');r(x-2,z-9,4,4,'#b08a3a');r(x-3,z-6,6,2,'#8a6a2a')}
 }
 function drawBossHud(){
@@ -2113,7 +2201,7 @@ function burst(n,col){
   bits.push(b)
  }
 }
-function start(){runGaps=[];runBonusGold=0;runGoldBanked=false;resetPower();boss=null;runBosses=new Set();lastBossAt=0;nextBossAt=BOSS_EVERY;hitStop=0;shake=0;vfx=[];worldFlash=-9;if(daily){hard=false;beginDaily()}runSeed=daily?dailySeed():Math.floor(Math.random()*4294967296);rngState=runSeed;runDist=0;{const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(profile.lastDay!==day){profile.lastDay=day;profile.days++}}worstGap=runFrames=0;slowSection=latestSection='';priorHeight=priorSpeedY=priorJump=travel=0;rollWeek();trailBits=[];trailClock=0;supportPad=null;world=daily||runs===0?Math.floor(rng()*6):(world+1+Math.floor(rng()*5))%6;grace=0;if(daily)best=profile.dailyTop;old=best;record=0;mode='run';lockMode(true);timer=d=y=v=j=s=buffer=num=prog=0;speed=pace(0);seq=[];bits=[];obs=[];history=[];theme='mixed';themeUntil=0;resetIntroductions();spawn(hard?390:280);runs++;save();tone(260,530)}
+function start(){runGaps=[];runBonusGold=0;runGoldBanked=false;resetPower();boss=null;runBosses=new Set();runBossKills=0;lastBossAt=0;nextBossAt=BOSS_EVERY;hitStop=0;shake=0;vfx=[];worldFlash=-9;if(daily){hard=false;beginDaily()}nextBossAt=bossGap(true);runSeed=daily?dailySeed():Math.floor(Math.random()*4294967296);rngState=runSeed;runDist=0;{const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(profile.lastDay!==day){profile.lastDay=day;profile.days++}}worstGap=runFrames=0;slowSection=latestSection='';priorHeight=priorSpeedY=priorJump=travel=0;rollWeek();trailBits=[];trailClock=0;supportPad=null;world=daily||runs===0?Math.floor(rng()*6):(world+1+Math.floor(rng()*5))%6;grace=0;if(daily)best=profile.dailyTop;old=best;record=0;mode='run';lockMode(true);timer=d=y=v=j=s=buffer=num=prog=0;speed=pace(0);seq=[];bits=[];obs=[];history=[];theme='mixed';themeUntil=0;resetIntroductions();spawn(hard?390:280);runs++;save();tone(260,530)}
 let grace=0,supportPad=null,runDist=0;
 function commitDistance(){profile.distance+=Math.floor(runDist/16);runDist=0}
 function jump(){if(grace>0){j=0;grace=0}if(j&&v<0&&obs.some(o=>(o.pit||o.blocks)&&o.pads.some(l=>{let dx=X-o.x;return !(l.kind==='crumble'&&l.landTime!=null&&t-l.landTime>=(l.ct||crumbleTime))&&(l.kind!=='phantom'||phantomSolid(l,o,dx))&&l.z>2&&dx>=l.a-4&&dx<=l.a+l.b+4&&y>=l.z&&y-l.z<6}))){buffer=.06;return}if(j>=maxJumps())return;buffer=0;supportPad=null;v=j?244:260;j++;if(j===1)profile.singles++;else if(j===2)profile.doubles++;else profile.triples++;if(j===3){burst(18,'#ff859c');tone(740,1340,.14,0,'triangle',.055);return}burst(j===1?7:16,j===1?'#89c5a5':mint);tone(j===1?240:510,j===1?590:980,.14,0,'triangle',.06)}
@@ -2530,8 +2618,18 @@ const ACH=[
  A('bonedragon_hard','Bosses',2,'Dragonslayer','Defeat The Bone Dragon in Hard',1,p=>p.bosses.bonedragon?.[1]||0,{title:'Dragonslayer'}),
  A('boglich_1','Bosses',1,'Bog Walker','Defeat The Bog Lich',1,p=>(p.bosses.boglich?.[0]||0)+(p.bosses.boglich?.[1]||0)),
  A('boglich_hard','Bosses',2,'Lichbane','Defeat The Bog Lich in Hard',1,p=>p.bosses.boglich?.[1]||0,{title:'Lichbane'}),
- A('bosses_all','Bosses',3,'Six Crowns','Defeat every boss at least once',6,p=>BOSS_ORDER.filter(b=>(p.bosses[b]?.[0]||0)+(p.bosses[b]?.[1]||0)).length,{title:'Kingslayer'}),
- A('long_hunt','Bosses',4,'The Long Hunt','Defeat all six bosses in a single Hard run',6,p=>p.hardBossRun,{title:'Godslayer',reward:'sixsouls'}),
+ A('undertaker_1','Bosses',1,'Last Rites','Defeat The Undertaker',1,p=>(p.bosses.undertaker?.[0]||0)+(p.bosses.undertaker?.[1]||0)),
+ A('undertaker_hard','Bosses',2,'Grave Robber','Defeat The Undertaker in Hard',1,p=>p.bosses.undertaker?.[1]||0,{title:'Grave Robber'}),
+ A('pyreking_1','Bosses',1,'Doused','Defeat The Pyre King',1,p=>(p.bosses.pyreking?.[0]||0)+(p.bosses.pyreking?.[1]||0)),
+ A('pyreking_hard','Bosses',2,'Kingsbane','Defeat The Pyre King in Hard',1,p=>p.bosses.pyreking?.[1]||0,{title:'Kingsbane'}),
+ A('stormcrow_1','Bosses',1,'Clipped Wings','Defeat The Storm Crow',1,p=>(p.bosses.stormcrow?.[0]||0)+(p.bosses.stormcrow?.[1]||0)),
+ A('stormcrow_hard','Bosses',2,'Stormbreaker','Defeat The Storm Crow in Hard',1,p=>p.bosses.stormcrow?.[1]||0,{title:'Stormbreaker'}),
+ A('plaguedoctor_1','Bosses',1,'The Cure','Defeat The Plague Doctor',1,p=>(p.bosses.plaguedoctor?.[0]||0)+(p.bosses.plaguedoctor?.[1]||0)),
+ A('plaguedoctor_hard','Bosses',2,'Quarantine Over','Defeat The Plague Doctor in Hard',1,p=>p.bosses.plaguedoctor?.[1]||0,{title:'Plaguebane'}),
+ A('bosses_ten','Bosses',4,'Ten Crowns','Defeat all ten bosses at least once',10,p=>[...BOSS_ORDER,...ROAMERS].filter(b=>(p.bosses[b]?.[0]||0)+(p.bosses[b]?.[1]||0)).length,{title:'Crownbreaker'}),
+ A('bosses_all','Bosses',3,'Six Crowns','Defeat every world boss at least once',6,p=>BOSS_ORDER.filter(b=>(p.bosses[b]?.[0]||0)+(p.bosses[b]?.[1]||0)).length,{title:'Kingslayer'}),
+ A('boss_six','Bosses',3,'Six Feet Under','Defeat 6 bosses in a single Normal run',6,p=>p.normalBossRun||0,{title:'Boss Hunter',reward:'trophybones'}),
+ A('long_hunt','Bosses',4,'The Long Hunt','Defeat 15 bosses in a single Hard run',15,p=>p.hardBossRun,{title:'Godslayer',reward:'sixsouls'}),
  A('gold_1k','Endurance',0,'Pocket Change','Earn 2,000 gold',2000,p=>p.goldEarned),
  A('gold_10k','Endurance',1,'Grave Robber','Earn 20,000 gold',20000,p=>p.goldEarned),
  A('gold_50k','Endurance',2,'Dragon’s Hoard','Earn 100,000 gold',100000,p=>p.goldEarned,{title:'the Hoarder'}),
@@ -2567,7 +2665,7 @@ const titleOf=p=>achById[p.title]&&p.achievements[p.title]?achById[p.title].titl
 // ---------- v9.3: settings, profiles, statistics, backups ----------
 function mergeProfiles(a,b,takeEquip){
  const m={...a,equip:takeEquip?b.equip:a.equip,owned:[...new Set([...a.owned,...b.owned])],obstacles:{...a.obstacles}};
- for(let k of ['hardBest','hardClears','hills','fragile','centuries','cleared','pits','landings','moving','runs','best','deaths','distance','singles','doubles','triples','days','soClose','zeroDeaths','hardBossRun','purist','dailyBestStreak','dailyRuns','dailyTop','goldEarned','goldSpent','supporter','legends'])m[k]=Math.max(a[k],b[k]);
+ for(let k of ['hardBest','hardClears','hills','fragile','centuries','cleared','pits','landings','moving','runs','best','deaths','distance','singles','doubles','triples','days','soClose','zeroDeaths','hardBossRun','normalBossRun','purist','dailyBestStreak','dailyRuns','dailyTop','goldEarned','goldSpent','supporter','legends'])m[k]=Math.max(a[k],b[k]);
  {const late=a.dailyDay>=b.dailyDay?a:b;m.dailyDay=late.dailyDay;m.dailyStreak=late.dailyStreak;m.dailyBest=a.dailyDay===b.dailyDay?Math.max(a.dailyBest,b.dailyBest):late.dailyBest}
  m.powerups={...a.powerups};for(let [k,v] of Object.entries(b.powerups))m.powerups[k]=Math.max(m.powerups[k]||0,v);
  m.lastDay=Math.max(a.lastDay,b.lastDay);m.bosses={...a.bosses};for(let [k,v] of Object.entries(b.bosses)){const mine=m.bosses[k]||[0,0,0,0];m.bosses[k]=mine.map((x,i)=>Math.max(x,v[i]||0))}m.achievements={...b.achievements,...a.achievements};for(let k in b.achievements)if(a.achievements[k])m.achievements[k]=Math.min(a.achievements[k],b.achievements[k]);
@@ -2883,7 +2981,7 @@ requestAnimationFrame(frame);
 // About screen. Fill these in before release.
 const CREDITS='Made by SlyKNG Games. Contact: slyknggames@gmail.com';
 const PRIVACY_URL='https://slykng.github.io/bone-dash/privacy/';
-$('openAbout').onclick=()=>{$('aboutVer').textContent='Version 10.8';$('aboutCredits').textContent=CREDITS;
+$('openAbout').onclick=()=>{$('aboutVer').textContent='Version 10.9';$('aboutCredits').textContent=CREDITS;
  const pol=$('aboutPolicy');pol.replaceChildren();if(PRIVACY_URL){const a=document.createElement('a');a.href=PRIVACY_URL;a.target='_blank';a.rel='noopener';a.textContent='Read the full privacy policy';a.style.color='#8de6b5';pol.append(a)}
  $('aboutDlg').showModal()};
 $('closeAbout').onclick=()=>$('aboutDlg').close();
