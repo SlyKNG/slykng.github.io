@@ -99,7 +99,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <label class="opt"><input type="checkbox" id="optMusic"><span>Music</span><small>Menu, run and boss themes</small></label>
 <label class="opt vol"><span>Music volume</span><input type="range" id="optVol" min="0" max="100" step="5" aria-label="Music volume"></label>
 <label class="opt"><input type="checkbox" id="optSound"><span>Sound effects</span></label>
-<label class="opt"><input type="checkbox" id="optHaptic"><span>Vibration</span><small>On hits, boss strikes and deaths, where the device supports it</small></label>
+<label class="opt"><input type="checkbox" id="optHaptic"><span>Vibration</span><small>On boss strikes and deaths, where the device supports it</small></label>
+<p class="fine" style="margin:-4px 0 8px"><button id="hapTest" type="button">Test vibration</button> <span id="hapMsg" role="status"></span></p>
 <label class="opt"><input type="checkbox" id="optCalm"><span>Reduce flashing &amp; shake</span><small>Softer flashes, no strobing, no screen shake</small></label>
 
 <label class="opt"><input type="checkbox" id="optHints"><span>Obstacle hints</span><small>Shows a short tip as each obstacle approaches</small></label>
@@ -2729,7 +2730,11 @@ function openSettings(){
  $('optMusic').checked=settings.music!==false;$('optVol').value=settings.musicVol??60;$('optSound').checked=!mute;$('optHints').checked=hints;$('optLite').checked=lite;$('optMeter').checked=showMeter;$('optHaptic').checked=settings.haptics!==false;$('optCalm').checked=settings.calm===true;$('settings').showModal()
 }
 $('optMusic').onchange=e=>{settings.music=e.target.checked;keepSettings();audio()};$('optVol').oninput=e=>{settings.musicVol=+e.target.value;keepSettings()};
-$('optSound').onchange=e=>setSound(e.target.checked);$('optHaptic').onchange=e=>{settings.haptics=e.target.checked;keepSettings();buzz('medium')};$('optCalm').onchange=e=>{settings.calm=e.target.checked;keepSettings();frozen=false;dirty=true};$('optHints').onchange=e=>setHints(e.target.checked);
+$('optSound').onchange=e=>setSound(e.target.checked);$('optHaptic').onchange=e=>{settings.haptics=e.target.checked;keepSettings();buzz('medium')};
+$('hapTest').onclick=async()=>{const C=window.Capacitor,H=C?.Plugins?.Haptics,out=$('hapMsg');out.textContent='';
+ if(H&&C.isNativePlatform?.()){try{await H.vibrate({duration:400});await H.impact({style:'HEAVY'});out.textContent='Sent to your phone. If you felt nothing, vibration is switched off in the phone\'s own Settings app.'}catch(e){out.textContent='The phone refused it: '+(e?.message||e)}}
+ else if(navigator.vibrate){navigator.vibrate(300);out.textContent='Sent.'}
+ else out.textContent='This browser cannot vibrate the device. It works in the installed app.'};$('optCalm').onchange=e=>{settings.calm=e.target.checked;keepSettings();frozen=false;dirty=true};$('optHints').onchange=e=>setHints(e.target.checked);
 $('optLite').onchange=e=>{if(e.target.checked!==lite)toggleLite()};$('optMeter').onchange=e=>setMeter(e.target.checked);
 
 const OBSTACLE_NAMES={bosswave:'Boss attacks',graveyard:'Graveyard',tombrow:'Graveburst',pendulum:"Reaper's Pendulum",phantoms:'Phantom Ledges',crushers:'Crypt Crushers',bonebridge:'Bone Bridge',mausoleum:'Mausoleum',wraithwalk:'Wraithwalk',reaperhall:"Reaper's Hall",ossuary:'Ossuary',tombstorm:'Tombstorm',collapse:'Collapse',hop:'Tombstone',arch:'Arch',high:'High Pillar',twins:'Twin Pillars',trio:'Trio',rhythm:'Rhythm',arches:'Double Arches',sky:'Sky Gate',vault:'Vault',steps:'Steps',tower:'Tower',lake:'Lake',crypt:'Crypt',coffins:'Coffins',isles:'Isles',bridge:'Bridge',relay:'Relay',drop:'Drop',stair:'Stair',crest:'Crest',leap:'Leap',stepping:'Stepping Ledges',drift:'Drift',lift:'Lift',alternating:'Alternating Lifts',sway:'Sway',movinggate:'Moving Gate',cross:'Crossing',mixedgate:'Mixed Gate',procession:'Procession',switchback:'Switchback',fracture:'Fracture',sinking:'Sinking Coffins',hollow:'Hollow',cathedral:'Cathedral',shattered:'Shattered',brokenrun:'Broken Run',swing:'Swing',orbit:'Orbit',shuttle:'Shuttle',ridge:'Crypt Block',valley:'Twin Blocks',summit:'Grave Steps',spire:'Spire',abyss:'Abyss',needle:'Needle',descent:'Descent',ascent:'Ascent',ferry:'Ferry',gauntlet:'Gauntlet',razorback:'Razorback',basin:'Basin',highroad:'High Road',staccato:'Staccato',reversal:'Reversal',lockstep:'Lockstep',switchstairs:'Switchstairs',bellows:'Bellows',spirewalk:'Spirewalk'};
@@ -2935,7 +2940,14 @@ const calm=()=>settings.calm===true;
 function buzz(kind){
  if(settings.haptics===false)return;
  try{const H=window.Capacitor?.Plugins?.Haptics;
-  if(H){if(kind==='death')H.notification({type:'ERROR'});else if(kind==='win')H.notification({type:'SUCCESS'});else H.impact({style:kind==='heavy'?'HEAVY':kind==='light'?'LIGHT':'MEDIUM'});return}
+  if(H){
+   // v10.9: the system "tap" effects alone were too faint to notice mid-run, so deaths and boss strikes also run the motor for a moment.
+   const quiet=p=>p?.catch?.(()=>{}),motor=ms=>quiet(H.vibrate?.({duration:ms}));
+   if(kind==='death'){motor(180);quiet(H.notification({type:'ERROR'}))}
+   else if(kind==='win'){motor(110);quiet(H.notification({type:'SUCCESS'}))}
+   else if(kind==='light')quiet(H.impact({style:'LIGHT'}));
+   else{motor(kind==='heavy'?80:60);quiet(H.impact({style:kind==='heavy'?'HEAVY':'MEDIUM'}))}
+   return}
   navigator.vibrate?.(kind==='death'?[40,30,70]:kind==='win'?[30,40,30,40,60]:kind==='heavy'?45:kind==='light'?12:25)}catch{}
 }
 function present(){
