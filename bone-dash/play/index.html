@@ -1329,7 +1329,7 @@ function drawPowerHud(){
 // ---------- v9.6 bosses ----------
 // A boss is a run of "waves" spawned one at a time. Each wave is an attack built from proven obstacle pieces, followed by a
 // soul lantern. Touching a lantern damages the boss. Missing one is harmless: the boss just attacks again.
-const BOSS_EVERY=100;let nextBossAt=100; // a boss arrives every 100 points
+const BOSS_EVERY=75;let nextBossAt=75; // a boss arrives every 75 points
 let runBosses=new Set(),boss=null,lastBossAt=0,hitStop=0,shake=0,vfx=[],worldFlash=-9;
 // One boss per world. Attack waves reuse proven obstacles; Hard adds each boss's own projectile.
 const BOSS_ORDER=['gravekeeper','frostwraith','briarwitch','horseman','bonedragon','boglich'];
